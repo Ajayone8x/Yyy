@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Shaka Player for M3U8</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/shaka-player.ui.min.js" crossorigin="anonymous"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/controls.min.css" crossorigin="anonymous">
+
+    <style>
+        /* Basic styling to make the player fill the screen */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background-color: #000;
+            font-family: sans-serif;
+            overflow: hidden;
+        }
+
+        #video-container {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* The video element itself should also fill its container */
+        video {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div data-shaka-player-container id="video-container">
+        <video autoplay data-shaka-player id="video"></video>
+    </div>
+
+    <script>
+        // The M3U8 URL you want to play
+        const manifestUri = 'https://liveakdai.slivcdn.com/hls/live/2119921/cricacc12509/HIN/std_lrh-800300010.m3u8?hdnea=exp=1758841805~acl=/*~id=f28013e92c784de7a371c107f283fe98-1758798571479~hmac=f1e2549f4ba98f204c47e365e87376807bcacf634c8795ea9d9080e0119e6356';
+
+        async function init() {
+            // Check if the browser supports Shaka Player
+            if (!shaka.Player.isBrowserSupported()) {
+                console.error('This browser is not supported!');
+                return;
+            }
+
+            // Get the HTML elements
+            const video = document.getElementById('video');
+            const container = document.getElementById('video-container');
+            
+            // Create a Shaka Player instance
+            const player = new shaka.Player();
+            
+            // Attach the player to the video element
+            await player.attach(video);
+            
+            // Create a UI overlay for the player
+            const ui = new shaka.ui.Overlay(player, container, video);
+            
+            // Optional: You can configure the UI controls here
+            // ui.configure({ ... });
+
+            // Listen for errors from the player
+            player.addEventListener('error', (event) => {
+                console.error('Shaka Player Error:', event.detail);
+            });
+
+            // Try to load the M3U8 stream
+            try {
+                await player.load(manifestUri);
+                console.log('The video has been loaded successfully!');
+            } catch (error) {
+                console.error('Error loading manifest:', error);
+            }
+        }
+
+        // Run the init function when the page is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
